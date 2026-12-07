@@ -33,6 +33,21 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+          cache-read-only: false
+
+      - name: Cache Gradle modules
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/jars-9
+          key: gradle-modules-${{ hashFiles('**/*.gradle.kts') }}
+          restore-keys: gradle-modules-
+
+      - name: Gradle network settings
+        run: |
+          mkdir -p ~/.gradle
+          printf 'systemProp.org.gradle.internal.http.connectionTimeout=120000\nsystemProp.org.gradle.internal.http.socketTimeout=120000\nsystemProp.org.gradle.internal.repository.max.tentatives=6\nsystemProp.org.gradle.internal.repository.initial.backoff=1500\n' > ~/.gradle/gradle.properties
 
       - name: Build debug APK
         id: build
