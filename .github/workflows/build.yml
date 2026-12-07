@@ -73,13 +73,13 @@ jobs:
           name: HSC-Guide-apk
           path: out/HSC-Guide-v2.0.apk
 
+      - name: Create source zip
+        run: |
+          zip -r "HSC-Guide-v2.0-source.zip" app build.gradle.kts settings.gradle.kts gradle.properties .gitignore -x "app/build/*" || true
+          ls -la
+
       - name: Upload source zip
         uses: actions/upload-artifact@v4
         with:
           name: HSC-Guide-source
-          path: |
-            app/src/**
-            build.gradle.kts
-            settings.gradle.kts
-            gradle.properties
-            .github/workflows/build.yml
+          path: HSC-Guide-v2.0-source.zip
