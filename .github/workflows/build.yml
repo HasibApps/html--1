@@ -86,8 +86,12 @@ jobs:
 
       - name: Create source zip
         run: |
-          zip -r "HSC-Guide-v2.0-source.zip" app build.gradle.kts settings.gradle.kts gradle.properties .gitignore -x "app/build/*" || true
-          ls -la
+          rm -rf /tmp/HscGuide && mkdir -p /tmp/HscGuide
+          rsync -a --exclude 'build/' --exclude '.gradle/' app build.gradle.kts settings.gradle.kts gradle.properties .gitignore README.md /tmp/HscGuide/
+          mkdir -p /tmp/HscGuide/.github/workflows
+          cp .github/workflows/build.yml /tmp/HscGuide/.github/workflows/
+          (cd /tmp && zip -r "$GITHUB_WORKSPACE/HSC-Guide-v2.0-source.zip" HscGuide)
+          ls -la HSC-Guide-v2.0-source.zip
 
       - name: Upload source artifact
         uses: actions/upload-artifact@v4
