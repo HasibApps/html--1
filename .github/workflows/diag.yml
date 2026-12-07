@@ -2,7 +2,7 @@ name: apk-check
 
 on:
   push:
-    paths: [ ".github/diag-trigger" ]
+    paths: [".github/diag-trigger"]
   workflow_dispatch:
 
 permissions:
@@ -27,29 +27,6 @@ jobs:
       - name: Build
         run: gradle :app:assembleDebug --no-daemon -q
       - name: Analyse
-        run: |
-          APK=app/build/outputs/apk/debug/app-debug.apk
-          BT=$ANDROID_HOME/build-tools/35.0.0
-          {
-            echo "### APK check"
-            echo '```'
-            ls -l $APK
-            $BT/aapt2 dump badging $APK 2>/dev/null | head -8
-            echo '--- permissions ---'
-            $BT/aapt2 dump permissions $APK 2>/dev/null | head -10
-            echo '--- contents ---'
-            python3 -c "
-import zipfile
-z=zipfile.ZipFile('$APK')
-n=z.namelist()
-print('entries', len(n))
-print('dex', [x for x in n if x.startswith('classes')])
-print('font', [x for x in n if 'kalpurush' in x.lower()])
-print('layout', [x for x in n if x.startswith('res/layout')])
-"
-            echo '```'
-          } > /tmp/r.md
-          cat /tmp/r.md
-          gh issue comment 1 --repo ${{ github.repository }} --body-file /tmp/r.md
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash tools/apk_check.sh
