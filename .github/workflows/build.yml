@@ -39,8 +39,19 @@ jobs:
         continue-on-error: true
         run: |
           set -o pipefail
-          gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
-          exit ${PIPESTATUS[0]}
+          for attempt in 1 2 3; do
+            echo "== Attempt $attempt =="
+            if gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/build.log; then
+              exit 0
+            fi
+            if grep -q "429\|Too Many Requests\|Could not GET\|Could not resolve" /tmp/build.log; then
+              echo "Transient repository error — retrying in 45s"
+              sleep 45
+            else
+              exit 1
+            fi
+          done
+          exit 1
 
       - name: Report errors to issue
         if: steps.build.outcome == 'failure'
