@@ -34,7 +34,31 @@ jobs:
           gradle-version: '8.7'
 
       - name: Build debug APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        id: build
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+          exit ${PIPESTATUS[0]}
+
+      - name: Report errors to issue
+        if: steps.build.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "### Build failed - last 220 lines"
+            echo '```'
+            tail -n 220 /tmp/build.log | sed -n '/\(e: \|error:\|FAILURE\|What went wrong\|Caused by\|> Task\|Script compilation\)/p' | head -120
+            echo '--- raw tail ---'
+            tail -n 60 /tmp/build.log
+            echo '```'
+          } > /tmp/body.md
+          gh issue comment 1 --repo ${{ github.repository }} --body-file /tmp/body.md || true
+
+      - name: Fail if build failed
+        if: steps.build.outcome == 'failure'
+        run: exit 1
 
       - name: Rename APK
         run: |
