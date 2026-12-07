@@ -2,7 +2,6 @@ package com.hasib.guide
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -12,9 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -65,16 +62,6 @@ private fun GuideApp(vm: GuideViewModel) {
     val subjects by vm.subjects.collectAsStateSafe(vm)
     var screen by remember { mutableStateOf<Screen>(Screen.Home) }
     val context = LocalContext.current
-
-    // টোস্ট মেসেজ
-    LaunchedEffect(Unit) {
-        vm.toast.collect { msg ->
-            try {
-                Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-            } catch (_: Exception) {
-            }
-        }
-    }
 
     BackHandler(enabled = screen !is Screen.Home) {
         screen = Screen.Home

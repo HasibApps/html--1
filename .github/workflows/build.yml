@@ -78,7 +78,17 @@ jobs:
           zip -r "HSC-Guide-v2.0-source.zip" app build.gradle.kts settings.gradle.kts gradle.properties .gitignore -x "app/build/*" || true
           ls -la
 
-      - name: Upload source zip
+      - name: Publish GitHub Release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete v2.0 --cleanup-tag --yes 2>/dev/null || true
+          gh release create v2.0 out/HSC-Guide-v2.0.apk HSC-Guide-v2.0-source.zip \
+            --title "HSC গাইড v2.0 — APK + সোর্স" \
+            --notes "HSC গাইড v2.0 (রেফারেন্স Study Tracker অ্যাপের ফিচার ও নতুন UI সহ)\n\n**যা যা নতুন:**\n- হোম স্ক্রিন নতুন গ্লসি ওয়েভ কার্ড UI (image_02)\n- সাবজেক্ট পেজ নতুন ডিজাইন (image_04) + রেফারেন্স অ্যাপের সব ফিচার (পেপার ট্যাব, অধ্যায় চিপ, সার্চ, ফিল্টার, স্মার্ট লিংক/টাইটেল ম্যাপিং, নোটস, ফেভারিট)\n- PDF কার্ডে টাইটেলের ডানে ডাউনলোড আইকন; টাইটেলে ক্লিক → ডাউনলোড থাকলে অফলাইন ভিউয়ার, না থাকলে অনলাইন (iframe/WebView) PDF\n- 'অফলাইন PDF' বাটন মূল পেজ থেকে সরিয়ে সেটিংসে যোগ করা হয়েছে\n- Kalpurush বাংলা ফন্ট, ডার্ক/লাইট থিম, JSON ব্যাকআপ/রিস্টোর\n\n**ইনস্টল:** নিচের HSC-Guide-v2.0.apk ডাউনলোড করে ইনস্টল করুন।" \
+            --repo ${{ github.repository }}
+
         uses: actions/upload-artifact@v4
         with:
           name: HSC-Guide-source
