@@ -1,0 +1,10 @@
+name: probe
+on:
+  push:
+    branches: [ arena/b1c01db2-html-1 ]
+  workflow_dispatch:
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo hello && uname -a
