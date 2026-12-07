@@ -1,12 +1,17 @@
-name: diag
+name: apk-check
+
 on:
+  push:
+    paths: [ ".github/diag-trigger" ]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
 jobs:
   d:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -21,28 +26,30 @@ jobs:
           gradle-version: '8.9'
       - name: Build
         run: gradle :app:assembleDebug --no-daemon -q
-      - name: Analyse APK
+      - name: Analyse
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
-          ls -la $APK
-          AAPT=$(ls $ANDROID_HOME/build-tools/35.0.0/aapt2)
-          echo "### APK Info" > /tmp/r.md
-          echo '```' >> /tmp/r.md
-          $AAPT dump badging $APK 2>/dev/null | head -12 >> /tmp/r.md
-          echo '--- badging end ---' >> /tmp/r.md
-          $AAPT dump permissions $APK 2>/dev/null | head -20 >> /tmp/r.md
-          echo '```' >> /tmp/r.md
-          # static analysis via apkanalyzer-ish unzip listing
-          echo '### Key resources' >> /tmp/r.md
-          python3 - <<'PY' >> /tmp/r.md
-          import zipfile
-          z = zipfile.ZipFile('app/build/outputs/apk/debug/app-debug.apk')
-          names = z.namelist()
-          print("entries:", len(names))
-          print("dex:", [n for n in names if n.startswith('classes')])
-          print("font:", [n for n in names if 'kalpurush' in n.lower()])
-          print("layouts:", [n for n in names if n.startswith('res/layout')])
-          print("mipmap:", [n for n in names if 'ic_launcher' in n][:6])
-          PY
+          BT=$ANDROID_HOME/build-tools/35.0.0
+          {
+            echo "### APK check"
+            echo '```'
+            ls -l $APK
+            $BT/aapt2 dump badging $APK 2>/dev/null | head -8
+            echo '--- permissions ---'
+            $BT/aapt2 dump permissions $APK 2>/dev/null | head -10
+            echo '--- contents ---'
+            python3 -c "
+import zipfile
+z=zipfile.ZipFile('$APK')
+n=z.namelist()
+print('entries', len(n))
+print('dex', [x for x in n if x.startswith('classes')])
+print('font', [x for x in n if 'kalpurush' in x.lower()])
+print('layout', [x for x in n if x.startswith('res/layout')])
+"
+            echo '```'
+          } > /tmp/r.md
           cat /tmp/r.md
           gh issue comment 1 --repo ${{ github.repository }} --body-file /tmp/r.md
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
