@@ -77,8 +77,10 @@ class Store(context: Context) {
             val defaults = StudyUtils.getDefaultSubjects()
             val out = mutableListOf<Subject>()
             for (subject in defaults) {
-                val subObj = root.optJSONObject(subject.name) ?: run {
-                    out.add(subject); continue
+                val subObj = root.optJSONObject(subject.name)
+                if (subObj == null) {
+                    out.add(subject)
+                    continue
                 }
                 val papers = mutableListOf<Paper>()
                 subObj.optJSONObject("first")?.let { p ->
