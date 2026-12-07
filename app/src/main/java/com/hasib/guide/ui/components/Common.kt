@@ -233,7 +233,10 @@ fun SubjectWaveCard(
     }
 }
 
-/** হেডার — Image_02 এর মতো: আইকন + লাইন + টাইটেল + গিয়ার বাটন */
+/**
+ * Image_02 স্টাইলের হেডার: সাদা বর্ডারযুক্ত প্যানেল, বাঁ পাশে বার-চার্ট আইকন,
+ * খাড়া নীল রেখা, টাইটেল ও ডান কোণে গোল নীল গিয়ার বাটন।
+ */
 @Composable
 fun GuideHeader(
     title: String,
@@ -241,88 +244,86 @@ fun GuideHeader(
     onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surface,
-        shadowElevation = 2.dp,
-        modifier = modifier.fillMaxWidth()
+    val accent = Color(0xFF2563EB)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .background(
+                Brush.verticalGradient(listOf(Color(0xFFEAF2FF), Color(0xFFF8FBFF)))
+            )
+            .padding(horizontal = 12.dp, vertical = 10.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Canvas(modifier = Modifier.fillMaxSize()) {
-                drawCircle(
-                    color = Color(0xFFE5EFFF),
-                    radius = size.width * 0.6f,
-                    center = Offset(size.width * 1.02f, -size.height * 0.35f)
-                )
-                // নিচে সরু নীল রেখা
-                drawRect(
-                    brush = Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color(0xFF2A6BE0).copy(alpha = 0.5f), Color.Transparent)
-                    ),
-                    topLeft = Offset(0f, size.height - 3f),
-                    size = androidx.compose.ui.geometry.Size(size.width, 3f)
-                )
-            }
+        // ডান কোণের হালকা নীল গ্লো
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawCircle(
+                color = Color(0xFFD7E6FF),
+                radius = size.width * 0.42f,
+                center = Offset(size.width * 1.02f, size.height * 0.1f)
+            )
+        }
+
+        Surface(
+            shape = RoundedCornerShape(18.dp),
+            color = Color.White,
+            border = BorderStroke(1.dp, Color(0xFFBFD6F7)),
+            shadowElevation = 2.dp,
+            modifier = Modifier.fillMaxWidth()
+        ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 14.dp, end = 10.dp, top = 14.dp, bottom = 14.dp),
+                    .padding(start = 12.dp, end = 10.dp, top = 12.dp, bottom = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 if (onBack != null) {
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.size(38.dp).clickable { onBack() }
+                        color = Color(0xFFEFF5FF),
+                        border = BorderStroke(1.dp, Color(0xFFCFE0F8)),
+                        modifier = Modifier.size(36.dp).clickable { onBack() }
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text("←", fontSize = 20.sp, color = MaterialTheme.colorScheme.onSurface)
+                            Text("←", fontSize = 18.sp, color = accent, fontWeight = FontWeight.Bold)
                         }
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                 } else {
-                    // ছোট বার-চার্ট আইকন (Image_02)
-                    val accent = Color(0xFF2563EB)
-                    Row(
-                        verticalAlignment = Alignment.Bottom,
-                        modifier = Modifier.height(34.dp)
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Box(modifier = Modifier.width(9.dp).height(11.dp).background(accent.copy(alpha = 0.65f), RoundedCornerShape(2.dp)))
-                            Box(modifier = Modifier.width(9.dp).height(15.dp).background(accent, RoundedCornerShape(2.dp)))
-                        }
+                    // তিনটি বাড়ন্ত নীল বার (Image_02 এর গ্রোথ আইকন)
+                    Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.height(30.dp)) {
+                        Box(modifier = Modifier.width(8.dp).height(12.dp).background(accent.copy(alpha = 0.55f), RoundedCornerShape(2.dp)))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Box(modifier = Modifier.width(9.dp).height(20.dp).background(accent, RoundedCornerShape(2.dp)))
-                            Box(modifier = Modifier.width(9.dp).height(26.dp).background(accent.copy(alpha = 0.85f), RoundedCornerShape(2.dp)))
-                        }
+                        Box(modifier = Modifier.width(8.dp).height(20.dp).background(accent, RoundedCornerShape(2.dp)))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Box(modifier = Modifier.width(8.dp).height(28.dp).background(Color(0xFF1D4ED8), RoundedCornerShape(2.dp)))
                     }
                     Spacer(modifier = Modifier.width(10.dp))
                     Box(
                         modifier = Modifier
-                            .width(3.dp)
-                            .height(34.dp)
-                            .background(Color(0xFFBFD3F5), RoundedCornerShape(2.dp))
+                            .width(2.dp)
+                            .height(30.dp)
+                            .background(Color(0xFF9DC2F5), RoundedCornerShape(2.dp))
                     )
                     Spacer(modifier = Modifier.width(10.dp))
                 }
+
                 Text(
                     text = title,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = Color(0xFF0F2B5B),
                     modifier = Modifier.weight(1f),
                     maxLines = 2,
                     lineHeight = 20.sp
                 )
+
                 Surface(
                     shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                    shadowElevation = 2.dp,
+                    color = accent,
+                    shadowElevation = 3.dp,
                     modifier = Modifier.size(42.dp).clickable { onSettings() }
                 ) {
                     Box(contentAlignment = Alignment.Center) {
-                        Text("⚙", fontSize = 21.sp, color = Color(0xFF2563EB))
+                        Text("⚙", fontSize = 22.sp, color = Color.White)
                     }
                 }
             }

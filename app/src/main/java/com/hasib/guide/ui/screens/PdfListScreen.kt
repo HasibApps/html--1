@@ -115,6 +115,7 @@ fun PdfListScreen(
     val query by vm.searchQuery.collectAsStateSafe(vm)
     val filter by vm.filter.collectAsStateSafe(vm)
 
+    val localContext = androidx.compose.ui.platform.LocalContext.current
     var pendingAction by remember { mutableStateOf<String?>(null) }
     var showVideoMap by remember { mutableStateOf(false) }
     var showSheetMap by remember { mutableStateOf(false) }
@@ -310,7 +311,7 @@ fun PdfListScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             ActionButton(
-                text = "1. Compact Series",
+                text = "স্মার্ট লিঙ্ক ম্যাপিং (অধ্যায়)",
                 icon = Icons.Default.Link,
                 color = BlueBrand,
                 solid = true,
@@ -318,7 +319,7 @@ fun PdfListScreen(
             ) { guarded("স্মার্ট লিঙ্ক ম্যাপিং (অধ্যায়)") { showVideoMap = true } }
 
             ActionButton(
-                text = "2. সকল নিউটন গাইড",
+                text = "স্মার্ট লিঙ্ক (Lecture Sheet)",
                 icon = Icons.Default.Description,
                 color = Color(0xFF0284C7),
                 solid = true,
@@ -326,7 +327,7 @@ fun PdfListScreen(
             ) { guarded("স্মার্ট লিঙ্ক ম্যাপিং Lecture Sheet") { showSheetMap = true } }
 
             ActionButton(
-                text = "3. পাঞ্জেরী গাইড",
+                text = "টাইটেল ম্যাপিং",
                 icon = Icons.Default.EditNote,
                 color = VioletTag,
                 solid = true,
@@ -460,7 +461,18 @@ fun PdfListScreen(
                             onEdit = if (isAdmin) ({ editing = lec }) else null,
                             onDelete = if (isAdmin) ({ confirmDelete = lec }) else null,
                             onImport = if (isAdmin) ({ importTarget = lec; importLauncher.launch(arrayOf("application/pdf")) }) else null,
-                            onDeleteLocal = { vm.deleteLocalPdf(entry) }
+                            onDeleteLocal = { vm.deleteLocalPdf(entry) },
+                            onOpenVideo = { url ->
+                                val intent = android.content.Intent(
+                                    android.content.Intent.ACTION_VIEW,
+                                    android.net.Uri.parse(url)
+                                )
+                                try {
+                                    localContext.startActivity(intent)
+                                } catch (_: Exception) {
+                                    vm.showToast("লিংকটি খোলা যায়নি")
+                                }
+                            }
                         )
                     }
                 }
@@ -719,7 +731,8 @@ fun PdfCard(
     onEdit: (() -> Unit)?,
     onDelete: (() -> Unit)?,
     onImport: (() -> Unit)?,
-    onDeleteLocal: () -> Unit
+    onDeleteLocal: () -> Unit,
+    onOpenVideo: (String) -> Unit = {}
 ) {
     val downloaded = vm.hasLocalPdf(entry)
     val localFile = remember(entry.lecture.localPdfPath, downloaded) { vm.localPdf(entry) }
@@ -870,6 +883,15 @@ fun PdfCard(
                 }
 
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = {
+                            Text(
+                                if (entry.lecture.completed) "✓ সম্পন্ন (ফিরিয়ে নিন)" else "পড়া সম্পন্ন হিসেবে মার্ক",
+                                fontSize = 12.sp
+                            )
+                        },
+                        onClick = { menuOpen = false; vm.toggleCompleted(entry.subjectId, entry.lecture.id) }
+                    )
                     if (downloaded) {
                         DropdownMenuItem(
                             text = { Text("অফলাইনে খুলুন", fontSize = 12.sp) },
@@ -879,11 +901,16 @@ fun PdfCard(
                             text = { Text("ডিলিট (অফলাইন কপি)", fontSize = 12.sp, color = DangerRed) },
                             onClick = { menuOpen = false; onDeleteLocal() }
                         )
-                    }
-                    if (!downloaded) {
+                    } else {
                         DropdownMenuItem(
                             text = { Text("অনলাইন PDF দেখুন", fontSize = 12.sp) },
                             onClick = { menuOpen = false; onClickTitle() }
+                        )
+                    }
+                    if (entry.lecture.link.isNotBlank()) {
+                        DropdownMenuItem(
+                            text = { Text("ভিডিও লিংক খুলুন (YouTube)", fontSize = 12.sp) },
+                            onClick = { menuOpen = false; onOpenVideo(entry.lecture.link) }
                         )
                     }
                     if (onEdit != null) {
