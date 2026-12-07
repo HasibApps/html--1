@@ -56,6 +56,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRowDefaults
+import androidx.compose.material3.TabRowDefaults.tabIndicatorOffset
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ScrollableTabRow
@@ -911,4 +912,4 @@ fun PdfCard(
 /** StateFlow কে Compose-এ নিরাপদে পড়ার ছোট হেল্পার (lifecycle-aware) */
 @Composable
 fun <T> kotlinx.coroutines.flow.StateFlow<T>.collectAsStateSafe(vm: GuideViewModel? = null): androidx.compose.runtime.State<T> =
-    androidx.lifecycle.compose.collectAsStateWithLifecycle(this)
+    androidx.compose.runtime.collectAsState(this)

@@ -111,16 +111,19 @@ class Store(context: Context) {
     private fun chaptersFrom(main: JSONArray?, test: JSONArray?, fallbackNames: List<String>): List<Chapter> {
         val names = fallbackNames.toMutableList()
         val extra = mutableListOf<String>()
-        fun walk(arr: JSONArray?,prefix: String = "") {
+        fun walk(arr: JSONArray?, prefix: String = "") {
             if (arr == null) return
             for (i in 0 until arr.length()) {
-                val o = arr.optJSONObject(i) ?: continue
-                val t = o.optString("t")
-                if (t.isBlank()) continue
-                if (o.optBoolean("f")) {
-                    walk(o.optJSONArray("c"), if (prefix.isBlank()) "" else "$prefix ")
-                } else {
-                    extra.add(t)
+                val o = arr.optJSONObject(i)
+                if (o != null) {
+                    val t = o.optString("t")
+                    if (t.isNotBlank()) {
+                        if (o.optBoolean("f")) {
+                            walk(o.optJSONArray("c"), if (prefix.isBlank()) "" else "$prefix ")
+                        } else {
+                            extra.add(t)
+                        }
+                    }
                 }
             }
         }

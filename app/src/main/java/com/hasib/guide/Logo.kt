@@ -36,9 +36,9 @@ object Logo {
         val path = android.graphics.Path().apply {
             moveTo(s * 0.36f, s * 0.35f)
             lineTo(s * 0.47f, s * 0.35f)
-            quadraticTo(s * 0.5f, s * 0.35f, s * 0.5f, s * 0.39f)
+            quadTo(s * 0.5f, s * 0.35f, s * 0.5f, s * 0.39f)
             lineTo(s * 0.5f, s * 0.62f)
-            quadraticTo(s * 0.46f, s * 0.58f, s * 0.4f, s * 0.58f)
+            quadTo(s * 0.46f, s * 0.58f, s * 0.4f, s * 0.58f)
             lineTo(s * 0.36f, s * 0.58f)
             close()
         }
@@ -46,9 +46,9 @@ object Logo {
         val path2 = android.graphics.Path().apply {
             moveTo(s * 0.64f, s * 0.35f)
             lineTo(s * 0.53f, s * 0.35f)
-            quadraticTo(s * 0.5f, s * 0.35f, s * 0.5f, s * 0.39f)
+            quadTo(s * 0.5f, s * 0.35f, s * 0.5f, s * 0.39f)
             lineTo(s * 0.5f, s * 0.62f)
-            quadraticTo(s * 0.54f, s * 0.58f, s * 0.6f, s * 0.58f)
+            quadTo(s * 0.54f, s * 0.58f, s * 0.6f, s * 0.58f)
             lineTo(s * 0.64f, s * 0.58f)
             close()
         }
