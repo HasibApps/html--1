@@ -686,8 +686,3 @@ private fun EmptyState(icon: androidx.compose.ui.graphics.vector.ImageVector, ti
         Text(subtitle, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
-
-/** StateFlow কে Compose-এ পড়ার ছোট হেল্পার */
-@Composable
-fun <T> kotlinx.coroutines.flow.StateFlow<T>.collectAsStateSafe(vm: GuideViewModel? = null): androidx.compose.runtime.State<T> =
-    androidx.compose.runtime.collectAsState(this)

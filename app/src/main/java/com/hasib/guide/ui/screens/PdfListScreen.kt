@@ -61,6 +61,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -912,4 +913,4 @@ fun PdfCard(
 /** StateFlow কে Compose-এ নিরাপদে পড়ার ছোট হেল্পার (lifecycle-aware) */
 @Composable
 fun <T> kotlinx.coroutines.flow.StateFlow<T>.collectAsStateSafe(vm: GuideViewModel? = null): androidx.compose.runtime.State<T> =
-    androidx.compose.runtime.collectAsState(this)
+    collectAsState()
