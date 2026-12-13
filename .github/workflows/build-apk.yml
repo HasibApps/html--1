@@ -37,7 +37,20 @@ jobs:
           gradle-version: '9.3.1'
 
       - name: Build APK
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        shell: bash
+        run: |
+          set +e
+          gradle :app:assembleDebug --no-daemon --stacktrace 2>&1 | tee gradle-build.log
+          result=${PIPESTATUS[0]}
+          if [ "$result" -ne 0 ]; then
+            {
+              echo '### Gradle build failure details'
+              echo '```text'
+              tail -n 180 gradle-build.log
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$result"
+          fi
 
       - name: Prepare release files
         run: |
