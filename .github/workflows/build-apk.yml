@@ -49,7 +49,9 @@ jobs:
               tail -n 180 gradle-build.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            reason=$(awk '/^FAILURE: Build failed/{show=1} show{print} /^BUILD FAILED/{exit}' gradle-build.log | head -n 45 | tr '\n' ' ')
+            compiler_errors=$(grep -E '(^e: |error:)' gradle-build.log | tail -n 35 | tr '\n' ' ' || true)
+            reason=$(awk '/^FAILURE: Build failed/{show=1} show{print} /^BUILD FAILED/{exit}' gradle-build.log | head -n 35 | tr '\n' ' ')
+            if [ -n "$compiler_errors" ]; then reason="$compiler_errors $reason"; fi
             if [ -z "$reason" ]; then reason=$(tail -n 25 gradle-build.log | tr '\n' ' '); fi
             reason=${reason//'%'/'%25'}
             reason=${reason//$'\r'/'%0D'}
