@@ -49,12 +49,11 @@ jobs:
               tail -n 180 gradle-build.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            while IFS= read -r line; do
-              line=${line//'%'/'%25'}
-              line=${line//$'\r'/'%0D'}
-              line=${line//$'\n'/'%0A'}
-              printf '::error::%s\n' "$line"
-            done < <(tail -n 120 gradle-build.log)
+            reason=$(awk '/^FAILURE: Build failed/{show=1} show{print} /^BUILD FAILED/{exit}' gradle-build.log | head -n 45 | tr '\n' ' ')
+            if [ -z "$reason" ]; then reason=$(tail -n 25 gradle-build.log | tr '\n' ' '); fi
+            reason=${reason//'%'/'%25'}
+            reason=${reason//$'\r'/'%0D'}
+            printf '::error title=Gradle build failure::%s\n' "$reason"
             exit "$result"
           fi
 
