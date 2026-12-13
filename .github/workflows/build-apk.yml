@@ -49,6 +49,12 @@ jobs:
               tail -n 180 gradle-build.log
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            while IFS= read -r line; do
+              line=${line//'%'/'%25'}
+              line=${line//$'\r'/'%0D'}
+              line=${line//$'\n'/'%0A'}
+              printf '::error::%s\n' "$line"
+            done < <(tail -n 120 gradle-build.log)
             exit "$result"
           fi
 
